@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VR Group - Creative Excellence in Business</title>
+
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Load Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Configure Tailwind to use Inter font and the Minimal & Elegant (Palette D) palette -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'brand': {
+                           'primary': '#334155', /* deep slate for headings */
+                           'secondary': '#F5F7FB',
+                           'text': '#0F1724', /* body text */
+                           'text-muted': '#64748B' /* muted */
+                        },
+                        'accent': {
+                            /* Map existing accent names to the new cool-blue palette so markup keeps working */
+                            'yellow': '#2563EB', /* primary blue (was accent-yellow) */
+                            'yellow-dark': '#1D4ED8', /* darker blue */
+                            'red': '#06B6D4', /* cyan (was accent-red) */
+                            'red-dark': '#0891B2' /* darker cyan */
+                        },
+                        'gold': {
+                            '500': '#CBA557',
+                            '600': '#B5944E',
+                        },
+                        'dark-slate': '#182434',
+                        'light-gold': '#F5F7E8'
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 1s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Palette D - Minimal & Elegant (cool blues) */
+        :root {
+            --bg: #F5F7FB; /* soft cool background */
+            --surface: #FFFFFF; /* card / surface */
+            --text: #0F1724; /* body text */
+            --muted: #64748B; /* muted slate */
+            --accent-primary: #2563EB; /* strong blue */
+            --accent-secondary: #06B6D4; /* cyan */
+            --accent-alt: #334155; /* deep slate for headings */
+        }
+
+        body { background-color: var(--bg); color: var(--text); }
+        .bg-white { background-color: var(--surface) !important; }
+        .bg-gray-100 { background-color: rgba(51,65,85,0.03) !important; }
+        .text-gray-700 { color: var(--text) !important; }
+        .text-gray-600, .text-gray-500 { color: var(--muted) !important; }
+        .border-accent-yellow { border-color: var(--accent-primary) !important; }
+        .bg-brand-primary { background-color: var(--accent-alt) !important; }
+        .text-brand-text { color: var(--text) !important; }
+        .text-brand-text-muted { color: var(--muted) !important; }
+
+        /* Small style tweaks */
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+            background-color: #f8fafc; /* bg-slate-50 as a base */
+            color: #4a5568; /* text-gray-700 */
+        }
+
+        /* Hero Slideshow Styles */
+        #hero-slideshow {
+            position: relative;
+            width: 100%;
+            height: 80vh; /* 80% of viewport height */
+            overflow: hidden;
+        }
+        .hero-slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            z-index: 1;
+        }
+        .hero-slide.active {
+            opacity: 1;
+            z-index: 2;
+        }
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+             background: linear-gradient(rgba(10, 15, 25, 0.8), rgba(10, 15, 25, 0.6)); /* Even Darker overlay */
+            z-index: 3;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 4;
+            opacity: 0; /* Start hidden for animation */
+            animation: fadeInUp 1.5s ease-out 0.5s forwards; /* Add fade-in-up animation */
+        }
+
+        /* Scroll Reveal Animation Styles */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.9s ease-out, transform 0.9s ease-out;
+        }
+        .reveal-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Parallax-like effect for Stats Section */
+        #stats-section { /* Renamed ID to avoid conflict */
+             background-attachment: fixed; /* Creates the parallax effect */
+             background-position: center;
+             background-repeat: no-repeat;
+             background-size: cover;
+             position: relative;
+        }
+        /* Add an overlay to ensure text readability */
+        #stats-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+             background-color: rgba(26, 32, 44, 0.9); /* brand.primary with opacity */
+            z-index: 1;
+        }
+        #stats-section > div {
+             position: relative; /* Ensure content is above overlay */
+             z-index: 2;
+        }
+
+
+        /* Fallback for broken images */
+        img[onerror] {
+            display: block;
+            position: relative;
+            background-color: #f1f5f9; /* bg-slate-100 */
+            width: 100%;
+            min-height: 200px; /* Ensure it has some height */
+        }
+        img[onerror]::before {
+            content: 'Image unavailable';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #64748b; /* text-slate-500 */
+        }
+
+        /* Enhanced hover for sector cards */
+        .sector-card:hover img {
+            transform: scale(1.05);
+        }
+        .sector-card img {
+            transition: transform 0.4s ease-out;
+        }
+        .sector-card .learn-more {
+             transition: color 0.3s ease;
+        }
+
+        /* Brand logo hover */
+        .brand-logo {
+            transition: transform 0.3s ease-out, filter 0.3s ease-out; /* Use filter for grayscale */
+        }
+        .brand-logo:hover {
+            transform: scale(1.1);
+            filter: grayscale(0%); /* Remove grayscale on hover */
+        }
+
+        /* Custom border image gradient for footer */
+         footer {
+             border-image: linear-gradient(to right, #eab308, #facc15, #eab308) 1;
+         }
+
+        /* Styles for Page Switching */
+        .page-content {
+            display: none; /* Hide pages by default */
+            min-height: 60vh; /* Ensure pages have some minimum height */
+            animation: pageFadeIn 0.5s ease-out forwards;
+        }
+        .page-content.active {
+            display: block; /* Show active page */
+        }
+        @keyframes pageFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+         /* Active Nav Link Styling */
+         .nav-link.active {
+             color: #eab308; /* accent.yellow-dark */
+             font-weight: 600; /* Make active link bold */
+         }
+
+    </style>
+</head>
+<body class="bg-slate-50 text-brand-text antialiased">
+
+    <!-- Header -->
+    <header class="bg-white shadow-md sticky top-0 z-50 transition-shadow duration-300">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- Logo -->
+             <!-- Make logo link to home page -->
+            <a href="#" onclick="showPage('home-page'); return false;" class="text-3xl font-bold text-brand-primary transition-colors hover:text-accent-yellow-dark">
+                VR Group
+            </a>
+
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex space-x-8" id="desktop-nav">
+                <a href="#" onclick="showPage('home-page'); return false;" data-page="home-page" class="nav-link text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium text-lg active">Home</a>
+                <a href="#" onclick="showPage('about-page'); return false;" data-page="about-page" class="nav-link text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium text-lg">About Us</a>
+                <a href="#" onclick="showPage('sectors-page'); return false;" data-page="sectors-page" class="nav-link text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium text-lg">Our Sectors</a>
+                <a href="#" onclick="showPage('brands-page'); return false;" data-page="brands-page" class="nav-link text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium text-lg">Our Brands</a>
+                <a href="#" onclick="showPage('contact-page'); return false;" data-page="contact-page" class="nav-link text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium text-lg">Contact</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="menu-button" class="md:hidden p-2 rounded-md text-gray-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-accent-yellow-dark">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+        </nav>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden fixed inset-0 bg-white z-[60] p-6 transform transition-transform duration-300 ease-in-out">
+             <div class="flex justify-between items-center mb-8">
+                <span class="text-3xl font-bold text-brand-primary">VR Group</span>
+                <button id="close-button" class="p-2 rounded-md text-gray-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-accent-yellow-dark">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="flex flex-col space-y-6 text-center mt-16" id="mobile-nav">
+                <a href="#" onclick="showPage('home-page'); return false;" data-page="home-page" class="mobile-link nav-link text-3xl text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium active">Home</a>
+                <a href="#" onclick="showPage('about-page'); return false;" data-page="about-page" class="mobile-link nav-link text-3xl text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium">About Us</a>
+                <a href="#" onclick="showPage('sectors-page'); return false;" data-page="sectors-page" class="mobile-link nav-link text-3xl text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium">Our Sectors</a>
+                <a href="#" onclick="showPage('brands-page'); return false;" data-page="brands-page" class="mobile-link nav-link text-3xl text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium">Our Brands</a>
+                <a href="#" onclick="showPage('contact-page'); return false;" data-page="contact-page" class="mobile-link nav-link text-3xl text-gray-700 hover:text-accent-yellow-dark transition-colors font-medium">Contact</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content">
+
+        <!-- Home Page Content -->
+        <div id="home-page" class="page-content active">
+            <!-- Hero Section -->
+            <section id="home-hero"> <!-- Renamed ID -->
+                <div id="hero-slideshow">
+                    <!-- Slides -->
+                    <div class="hero-slide active" style="background-image: url('https://vr-group.com.au/wp-content/uploads/2025/06/WhatsApp-Image-2025-06-06-at-7.44.29-PM.jpeg');"
+                         onerror="this.style.backgroundImage='url(https://placehold.co/2000x1200/64748b/f1f5f9?text=VR+Group+Portfolio+1)'">
+                    </div>
+                    <div class="hero-slide" style="background-image: url('https://vr-group.com.au/wp-content/uploads/2025/06/WhatsApp-Image-2025-06-11-at-11.51.30-AM-3.jpeg');"
+                         onerror="this.style.backgroundImage='url(https://placehold.co/2000x1200/64748b/f1f5f9?text=VR+Group+Portfolio+2)'">
+                    </div>
+
+                    <!-- Overlay and Content -->
+                    <div class="hero-overlay flex items-center justify-center text-white text-center">
+                        <div class="hero-content container mx-auto px-6">
+                            <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold mb-4 leading-tight drop-shadow-md">
+                                Welcome to <span class="text-accent-yellow">VR Group</span>
+                            </h1>
+                            <p class="text-lg md:text-2xl text-slate-200 max-w-3xl mx-auto mb-8 drop-shadow-sm">
+                                A diverse family of brands in hospitality, retail, and services,
+                                committed to quality and community.
+                            </p>
+                            <a href="#" onclick="showPage('sectors-page'); return false;" class="bg-accent-yellow text-brand-primary font-bold py-3 px-8 rounded-lg text-lg hover:bg-accent-yellow-dark transition-all transform hover:scale-105 shadow-lg">
+                                Explore Our Sectors
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+             <!-- Mini About Section for Home -->
+            <section class="py-16 md:py-20 bg-white">
+                <div class="container mx-auto px-6 grid md:grid-cols-2 gap-10 items-center">
+                     <div class="reveal">
+                          <img src="https://vr-group.com.au/wp-content/uploads/elementor/thumbs/WhatsApp-Image-2025-06-06-at-6.28.08-PM-r6wvundpr9xcy6aehx1olqrp36mtt0yq21mfiixo48.jpeg"
+                               alt="VR Group office interior"
+                               class="rounded-lg shadow-xl w-full"
+                               onerror="this.onerror=null;this.src='https://placehold.co/700x500/e2e8f0/334155?text=About+VR+Group';">
+                     </div>
+                    <div class="prose prose-lg max-w-none reveal text-gray-700">
+                        <span class="text-accent-yellow-dark font-semibold uppercase tracking-wider">Who We Are</span>
+                        <h2 class="text-3xl font-bold text-brand-primary mt-2 mb-4">Driven by Passion & Progress</h2>
+                        <p>VR Group is a dynamic Australian business collective operating across Melbourne and Tasmania. We specialise in delivering exceptional experiences in food, retail, and construction.</p>
+                        <p>Our commitment lies in fostering community connections, upholding quality standards, and continuously innovating.</p>
+                        <a href="#" onclick="showPage('about-page'); return false;" class="inline-block mt-4 bg-accent-red text-white font-semibold py-2 px-6 rounded-md hover:bg-accent-red-dark transition-colors no-underline">
+                            Learn More About Us
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+             <!-- Mini Sectors Preview for Home -->
+            <section class="py-16 md:py-20 bg-gray-100">
+                <div class="container mx-auto px-6">
+                    <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+                        <span class="text-accent-red font-semibold uppercase tracking-wider">Our Focus</span>
+                        <h2 class="text-3xl font-bold text-brand-primary mt-2">Core Business Areas</h2>
+                    </div>
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="reveal bg-white p-6 rounded-lg shadow-md text-center">
+                             <h3 class="text-xl font-semibold text-brand-primary mb-2">Food & Hospitality</h3>
+                            <p class="text-gray-600 text-sm">Crafting dining experiences with passion.</p>
+                        </div>
+                        <div class="reveal bg-white p-6 rounded-lg shadow-md text-center" style="transition-delay: 150ms;">
+                             <h3 class="text-xl font-semibold text-brand-primary mb-2">Retail & Supermarkets</h3>
+                             <p class="text-gray-600 text-sm">Serving communities with everyday essentials.</p>
+                        </div>
+                         <div class="reveal bg-white p-6 rounded-lg shadow-md text-center" style="transition-delay: 300ms;">
+                            <h3 class="text-xl font-semibold text-brand-primary mb-2">Construction & Services</h3>
+                             <p class="text-gray-600 text-sm">Building quality spaces for growth.</p>
+                        </div>
+                    </div>
+                     <div class="text-center mt-12 reveal">
+                        <a href="#" onclick="showPage('sectors-page'); return false;" class="inline-block bg-brand-secondary text-white font-semibold py-2 px-6 rounded-md hover:bg-brand-primary transition-colors">
+                            Explore All Sectors
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- About Page Content -->
+        <div id="about-page" class="page-content">
+            <section id="about" class="py-16 md:py-24 bg-white overflow-hidden">
+                <div class="container mx-auto px-6">
+                    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                         <span class="text-accent-yellow-dark font-semibold uppercase tracking-wider">About VR Group</span>
+                         <h1 class="text-4xl md:text-5xl font-bold text-brand-primary mt-2 mb-4">Our Story: Passion, Progress, People</h1>
+                         <p class="text-xl text-gray-600 leading-relaxed">Discover the journey and values that drive VR Group forward across Melbourne, Tasmania, and beyond.</p>
+                    </div>
+
+                    <div class="relative grid md:grid-cols-2 gap-8 items-center mb-16">
+                         <!-- Image Column (slightly overlapping) -->
+                         <div class="reveal md:order-last md:relative md:-ml-12 lg:-ml-20 z-10">
+                             <img src="https://vr-group.com.au/wp-content/uploads/elementor/thumbs/WhatsApp-Image-2025-06-06-at-6.28.08-PM-r6wvundpr9xcy6aehx1olqrp36mtt0yq21mfiixo48.jpeg"
+                                  alt="VR Group Team Collaboration"
+                                  class="rounded-lg shadow-2xl w-full"
+                                  onerror="this.onerror=null;this.src='https://placehold.co/800x650/e2e8f0/334155?text=Our+Team+&+Values';">
+                         </div>
+                        <!-- Text Column -->
+                        <div class="prose prose-lg max-w-none reveal md:order-first md:bg-white md:p-8 lg:p-12 md:rounded-lg md:shadow-xl text-gray-700 z-20">
+                            <h2 class="text-3xl font-bold text-brand-primary mt-0 mb-6">
+                                A Growing Force in Australian Business
+                            </h2>
+                            <p class="text-xl leading-relaxed">
+                                VR Group is a diverse and growing business group based in Melbourne and Tasmania, proudly operating restaurants, supermarkets, and service brands.
+                            </p>
+                            <p>
+                                Built on values of trust, quality, and community, we focus on delivering excellent customer experiences through great food, friendly service, and dependable operations. Our journey reflects passion, progress, and a strong commitment to the people we serve.
+                            </p>
+                             <ul class="space-y-3 mt-8 list-none p-0">
+                                <li class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-accent-yellow-dark mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span class="font-medium text-lg">Unwavering Trust</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-accent-yellow-dark mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                    <span class="font-medium text-lg">Commitment to Quality</span>
+                                </li>
+                                <li class="flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-accent-yellow-dark mr-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                                    </svg>
+                                    <span class="font-medium text-lg">Focus on Community</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                     <!-- Stats Section -->
+                     <section id="stats-section" class="py-20 md:py-32 text-brand-text mt-16 rounded-lg shadow-inner" style="background-image: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');">
+                         <div class="container mx-auto px-6">
+                             <div class="grid md:grid-cols-3 gap-12 text-center">
+                                 <div class="reveal">
+                                     <span class="text-5xl lg:text-6xl font-extrabold text-accent-yellow block mb-2">15+</span>
+                                     <p class="text-xl text-brand-text-muted">Years of Business Excellence</p>
+                                 </div>
+                                 <div class="reveal" style="transition-delay: 150ms;">
+                                     <span class="text-5xl lg:text-6xl font-extrabold text-accent-yellow block mb-2">20+</span>
+                                     <p class="text-xl text-brand-text-muted">Locations Across Australia</p>
+                                 </div>
+                                 <div class="reveal" style="transition-delay: 300ms;">
+                                     <span class="text-5xl lg:text-6xl font-extrabold text-accent-yellow block mb-2">1000s</span>
+                                     <p class="text-xl text-brand-text-muted">Happy Customers Served Daily</p>
+                                 </div>
+                             </div>
+                         </div>
+                     </section>
+                </div>
+            </section>
+        </div>
+
+        <!-- Sectors Page Content -->
+        <div id="sectors-page" class="page-content">
+            <section id="sectors" class="py-16 md:py-24 bg-gray-100">
+                <div class="container mx-auto px-6">
+                    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                        <span class="text-accent-red font-semibold uppercase tracking-wider">What We Do</span>
+                         <h1 class="text-4xl md:text-5xl font-bold text-brand-primary mt-2 mb-4">Our Core Sectors</h1>
+                        <p class="text-xl text-gray-600 leading-relaxed">
+                            Delivering quality food, trusted retail, and convenient everyday experiences through dedication and passion across diverse industries.
+                        </p>
+                    </div>
+
+                    <!-- Sectors Grid -->
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <!-- Card 1: Hospitality -->
+                        <div class="reveal sector-card bg-white rounded-lg shadow-lg overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 group flex flex-col">
+                            <div class="overflow-hidden rounded-t-lg">
+                                 <img src="https://vr-group.com.au/wp-content/uploads/2025/06/WhatsApp-Image-2025-06-06-at-7.44.29-PM.jpeg"
+                                     alt="Food and Hospitality"
+                                     class="w-full h-56 object-cover transform transition-transform duration-500 group-hover:scale-110"
+                                     onerror="this.onerror=null;this.src='https://placehold.co/600x400/facc15/1a202c?text=Food+&+Hospitality';">
+                            </div>
+                            <div class="p-6 md:p-8 flex flex-col flex-grow">
+                                <h3 class="text-2xl font-bold text-brand-primary mb-3">Food & Hospitality</h3>
+                                <p class="text-gray-600 mb-6 flex-grow">
+                                    Creating memorable dining experiences, from beloved local restaurants like Godfathers and Henry Hurst to popular global franchises such as Nando's and Oporto. We are driven by our passion for exceptional food and warm service.
+                                </p>
+                                <span class="font-medium text-gray-500 self-start">Quality Dining Experiences</span>
+                            </div>
+                        </div>
+                        <!-- Card 2: Retail -->
+                         <div class="reveal sector-card bg-white rounded-lg shadow-lg overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 group flex flex-col" style="transition-delay: 150ms;">
+                             <div class="overflow-hidden rounded-t-lg">
+                                 <img src="https://vr-group.com.au/wp-content/uploads/2025/05/pexels-photo-3423860-3423860-scaled.jpg"
+                                      alt="Retail and Supermarkets"
+                                      class="w-full h-56 object-cover transform transition-transform duration-500 group-hover:scale-110"
+                                      onerror="this.onerror=null;this.src='https://placehold.co/600x400/10b981/1a202c?text=Retail+&+Supermarkets';">
+                             </div>
+                            <div class="p-6 md:p-8 flex flex-col flex-grow">
+                                <h3 class="text-2xl font-bold text-brand-primary mb-3">Retail & Supermarkets</h3>
+                                <p class="text-gray-600 mb-6 flex-grow">
+                                    Serving local communities in Melbourne and Launceston with convenience and care through our IGA Xpress stores. We focus on providing everyday essentials reliably and building strong neighbourhood connections.
+                                </p>
+                                <span class="font-medium text-gray-500 self-start">Community Convenience</span>
+                            </div>
+                        </div>
+                        <!-- Card 3: Services -->
+                        <div class="reveal sector-card bg-white rounded-lg shadow-lg overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 group flex flex-col" style="transition-delay: 300ms;">
+                            <div class="overflow-hidden rounded-t-lg">
+                                <img src="https://vr-group.com.au/wp-content/uploads/2025/06/MILL-PARK2.jpg"
+                                     alt="Construction and Services"
+                                     class="w-full h-56 object-cover transform transition-transform duration-500 group-hover:scale-110"
+                                     onerror="this.onerror=null;this.src='https://placehold.co/600x400/3b82f6/1a202c?text=Construction+&+Services';">
+                            </div>
+                            <div class="p-6 md:p-8 flex flex-col flex-grow">
+                                <h3 class="text-2xl font-bold text-brand-primary mb-3">Construction & Services</h3>
+                                <p class="text-gray-600 mb-6 flex-grow">
+                                    Through VR Constructions, we specialise in building high-quality commercial spaces and executing professional fit-outs. This division supports our diverse business portfolio and ensures functional, durable environments for growth.
+                                </p>
+                                <span class="font-medium text-gray-500 self-start">Building for the Future</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Brands Page Content -->
+        <div id="brands-page" class="page-content">
+            <section id="brands" class="py-16 md:py-24 bg-white">
+                <div class="container mx-auto px-6">
+                    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                        <span class="text-accent-red font-semibold uppercase tracking-wider">Our Portfolio</span>
+                         <h1 class="text-4xl md:text-5xl font-bold text-brand-primary mt-2 mb-4">A Family of Trusted Brands</h1>
+                         <p class="text-xl text-gray-600 leading-relaxed">
+                            Explore the diverse range of businesses under the VR Group umbrella, from local favourites to internationally recognized franchises, each committed to our core values of quality and community.
+                        </p>
+                    </div>
+                    <!-- Brand Logos Grid -->
+                     <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-8 md:gap-12 lg:gap-16 items-center justify-items-center reveal p-8 bg-gray-50 rounded-lg shadow-inner">
+                         <div class="text-center group">
+                             <img src="https://vr-group.com.au/wp-content/uploads/2025/05/nados-e1749794152910.png" alt="Nando's Logo" class="brand-logo max-h-20 filter grayscale group-hover:grayscale-0 mx-auto mb-2" onerror="this.outerHTML='<span class=\'font-semibold text-xl text-gray-700\'>Nando\\\'s</span>'">
+                             <p class="text-sm text-gray-500 group-hover:text-brand-primary">South Melbourne</p>
+                        </div>
+                         <div class="text-center group">
+                             <img src="https://vr-group.com.au/wp-content/uploads/2025/06/WhatsApp-Image-2025-06-11-at-11.51.30-AM-2-e1750081715892-150x150.jpeg" alt="Bam Bam Italian Logo" class="brand-logo max-h-20 filter grayscale group-hover:grayscale-0 rounded-full mx-auto mb-2" onerror="this.outerHTML='<span class=\'font-semibold text-xl text-gray-700\'>Bam Bam Italian</span>'">
+                             <p class="text-sm text-gray-500 group-hover:text-brand-primary">South Melbourne</p>
+                         </div>
+                         <div class="text-center group">
+                             <img src="https://vr-group.com.au/wp-content/uploads/2025/06/WhatsApp-Image-2025-06-07-at-1.18.57-AM-150x150.jpeg" alt="Godfathers Logo" class="brand-logo max-h-20 filter grayscale group-hover:grayscale-0 rounded-full mx-auto mb-2" onerror="this.outerHTML='<span class=\'font-semibold text-xl text-gray-700\'>Godfathers</span>'">
+                             <p class="text-sm text-gray-500 group-hover:text-brand-primary">Briar Hill</p>
+                        </div>
+                         <div class="text-center group">
+                             <img src="https://vr-group.com.au/wp-content/uploads/2025/06/WhatsApp-Image-2025-06-16-at-6.22.15-PM-e1750081846100-150x150.jpeg" alt="Henry Hurst Logo" class="brand-logo max-h-20 filter grayscale group-hover:grayscale-0 rounded-full mx-auto mb-2" onerror="this.outerHTML='<span class=\'font-semibold text-xl text-gray-700\'>Henry Hurst</span>'">
+                             <p class="text-sm text-gray-500 group-hover:text-brand-primary">Hurstbridge</p>
+                         </div>
+                         <div class="text-center group">
+                             <img src="https://vr-group.com.au/wp-content/uploads/2025/05/Patony-Pizza-500-%C3%97-500px.pdf-e1749816663698-300x280.png" alt="Patony Pizza Logo" class="brand-logo max-h-20 filter grayscale group-hover:grayscale-0 mx-auto mb-2" onerror="this.outerHTML='<span class=\'font-semibold text-xl text-gray-700\'>Patony Pizza</span>'">
+                             <p class="text-sm text-gray-500 group-hover:text-brand-primary">Montmorency</p>
+                         </div>
+                          <div class="text-center group">
+                             <img src="https://vr-group.com.au/wp-content/uploads/2025/05/iggggg.png" alt="IGA Xpress Logo" class="brand-logo max-h-16 filter grayscale group-hover:grayscale-0 mx-auto mb-2" onerror="this.outerHTML='<span class=\'font-semibold text-xl text-gray-700\'>IGA Xpress</span>'">
+                              <p class="text-sm text-gray-500 group-hover:text-brand-primary">St Kilda Rd & Launceston</p>
+                         </div>
+                         <div class="text-center group">
+                             <img src="https://vr-group.com.au/wp-content/uploads/2025/05/oporto-150x150.png" alt="Oporto Logo" class="brand-logo max-h-20 filter grayscale group-hover:grayscale-0 rounded-full mx-auto mb-2" onerror="this.outerHTML='<span class=\'font-semibold text-xl text-gray-700\'>Oporto</span>'">
+                             <p class="text-sm text-gray-500 group-hover:text-brand-primary">South Melbourne</p>
+                         </div>
+                         <div class="text-center group">
+                             <img src="https://vr-group.com.au/wp-content/uploads/2025/05/download-sb-300x134.png" alt="SpudBar Logo" class="brand-logo max-h-16 filter grayscale group-hover:grayscale-0 mx-auto mb-2" onerror="this.outerHTML='<span class=\'font-semibold text-xl text-gray-700\'>SpudBar</span>'">
+                             <p class="text-sm text-gray-500 group-hover:text-brand-primary">South Melbourne</p>
+                         </div>
+                         <!-- Add Galaxy Cafe manually if needed -->
+                          <div class="text-center group">
+                             <img src="https://vr-group.com.au/wp-content/uploads/2025/06/WhatsApp-Image-2025-06-16-at-6.46.44-PM-290x300.jpeg" alt="Galaxy Cafe Logo" class="brand-logo max-h-20 filter grayscale group-hover:grayscale-0 mx-auto mb-2" onerror="this.outerHTML='<span class=\'font-semibold text-xl text-gray-700\'>Galaxy Cafe</span>'">
+                             <p class="text-sm text-gray-500 group-hover:text-brand-primary">Hyderabad, India</p>
+                         </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Contact Page Content -->
+        <div id="contact-page" class="page-content">
+             <section id="contact" class="py-16 md:py-24 bg-gradient-to-br from-brand-secondary to-brand-primary text-brand-text reveal">
+                <div class="container mx-auto px-6">
+                    <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                         <span class="text-accent-red font-semibold uppercase tracking-wider">Get In Touch</span>
+                         <h1 class="text-4xl md:text-5xl font-bold text-white mt-2 mb-4">Contact VR Group</h1>
+                         <p class="text-xl text-brand-text-muted leading-relaxed">
+                            We're always open to discussing partnerships, investments, or answering any questions you may have about our group and brands.
+                        </p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-12 max-w-4xl mx-auto">
+                        <!-- Contact Info -->
+                         <div class="reveal bg-brand-primary p-8 rounded-lg shadow-lg">
+                              <h3 class="text-2xl font-semibold text-white mb-6">Contact Details</h3>
+                             <ul class="space-y-6 text-brand-text-muted">
+                                 <li class="flex items-start">
+                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-4 mt-1 text-accent-yellow flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                                       <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+                                     </svg>
+                                     <div>
+                                         <strong class="block text-white">Address:</strong>
+                                         <span>5 Arunta St, Reservoir, VIC, Australia</span>
+                                     </div>
+                                 </li>
+                                 <li class="flex items-start">
+                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-4 mt-1 text-accent-yellow flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                                       <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                                       <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                                     </svg>
+                                     <div>
+                                         <strong class="block text-white">Email:</strong>
+                                         <a href="mailto:vrgroup013@gmail.com" class="hover:text-accent-yellow transition-colors">vrgroup013@gmail.com</a>
+                                     </div>
+                                 </li>
+                                 <li class="flex items-start">
+                                      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-4 mt-1 text-accent-yellow flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                                       <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                                     </svg>
+                                     <div>
+                                         <strong class="block text-white">Phone:</strong>
+                                         <a href="tel:+61422422164" class="hover:text-accent-yellow transition-colors">+61 422 422 164</a>
+                                     </div>
+                                 </li>
+                             </ul>
+                        </div>
+
+                         <!-- Placeholder for a Contact Form or Map -->
+                        <div class="reveal bg-white p-8 rounded-lg shadow-lg text-gray-700" style="transition-delay: 150ms;">
+                            <h3 class="text-2xl font-semibold text-brand-primary mb-6">Send Us a Message</h3>
+                            <p class="mb-4">Use the contact details provided or reach out via email for inquiries.</p>
+                             <p class="italic text-gray-500">(Alternatively, a contact form or map could be embedded here).</p>
+                             <a href="mailto:vrgroup013@gmail.com" class="mt-6 inline-block bg-accent-red text-white font-bold py-3 px-6 rounded-lg text-lg hover:bg-accent-red-dark transition-all transform hover:scale-105 shadow-md">
+                                Email Us
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-brand-primary text-brand-text-muted pt-16 pb-8 border-t-4 border-accent-yellow">
+        <div class="container mx-auto px-6 grid md:grid-cols-3 gap-12 mb-12">
+            <!-- Column 1: About -->
+            <div class="reveal">
+                <h3 class="text-2xl font-bold text-white mb-4">VR Group</h3>
+                <p class="leading-relaxed">
+                    A multi-industry business operating across food, retail, and construction in Australia. Committed to quality, innovation, and community since 2017.
+                </p>
+                <!-- Social Icons Placeholder -->
+                <div class="mt-6 flex space-x-4">
+                    <a href="#" class="text-brand-text-muted hover:text-accent-yellow transition-colors" aria-label="Facebook">
+                        <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"> <path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+                    </a>
+                    <a href="#" class="text-brand-text-muted hover:text-accent-yellow transition-colors" aria-label="LinkedIn">
+                         <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"> <path d="M4.98 3.5c0 1.381-1.11 2.5-2.48 2.5s-2.48-1.119-2.48-2.5c0-1.38 1.11-2.5 2.48-2.5s2.48 1.12 2.48 2.5zm.02 4.5h-5v16h5v-16zm7.982 0h-4.968v16h4.969v-8.399c0-4.67 6.029-5.052 6.029 0v8.399h4.988v-10.131c0-7.88-8.922-7.59-11.018-3.714v-2.155z"/> </svg>
+                    </a>
+                     <a href="#" class="text-brand-text-muted hover:text-accent-yellow transition-colors" aria-label="Instagram">
+                        <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"> <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/> </svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Column 2: Quick Links -->
+            <div class="reveal" style="transition-delay: 150ms;">
+                <h3 class="text-xl font-semibold text-white mb-4">Quick Links</h3>
+                <ul class="space-y-3">
+                     <!-- Update links to use showPage function -->
+                    <li><a href="#" onclick="showPage('home-page'); return false;" class="hover:text-accent-yellow transition-colors flex items-center group"> <span class="group-hover:translate-x-1 transition-transform duration-200 mr-2 text-accent-yellow">&rarr;</span> Home</a></li>
+                    <li><a href="#" onclick="showPage('about-page'); return false;" class="hover:text-accent-yellow transition-colors flex items-center group"> <span class="group-hover:translate-x-1 transition-transform duration-200 mr-2 text-accent-yellow">&rarr;</span> About Us</a></li>
+                    <li><a href="#" onclick="showPage('sectors-page'); return false;" class="hover:text-accent-yellow transition-colors flex items-center group"> <span class="group-hover:translate-x-1 transition-transform duration-200 mr-2 text-accent-yellow">&rarr;</span> Our Sectors</a></li>
+                    <li><a href="#" onclick="showPage('brands-page'); return false;" class="hover:text-accent-yellow transition-colors flex items-center group"> <span class="group-hover:translate-x-1 transition-transform duration-200 mr-2 text-accent-yellow">&rarr;</span> Our Brands</a></li>
+                    <li><a href="#" onclick="showPage('contact-page'); return false;" class="hover:text-accent-yellow transition-colors flex items-center group"> <span class="group-hover:translate-x-1 transition-transform duration-200 mr-2 text-accent-yellow">&rarr;</span> Contact</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 3: Contact Info -->
+            <div class="reveal" style="transition-delay: 300ms;">
+                <h3 class="text-xl font-semibold text-white mb-4">Get in Touch</h3>
+                <ul class="space-y-4">
+                    <li class="flex items-start">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 mt-1 text-accent-yellow flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                          <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+                        </svg>
+                        <span>5 Arunta St, Reservoir, VIC</span>
+                    </li>
+                    <li class="flex items-start">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 mt-1 text-accent-yellow flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                          <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                          <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                        </svg>
+                        <a href="mailto:vrgroup013@gmail.com" class="hover:text-accent-yellow transition-colors">vrgroup013@gmail.com</a>
+                    </li>
+                    <li class="flex items-start">
+                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 mt-1 text-accent-yellow flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                          <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                        </svg>
+                        <a href="tel:+61422422164" class="hover:text-accent-yellow transition-colors">+61 422 422 164</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Footer Bottom -->
+        <div class="container mx-auto px-6 mt-12 border-t border-brand-secondary pt-8 text-center text-sm">
+            <p class="text-brand-text-muted">&copy; <span id="current-year"></span> VR Group. All Rights Reserved. Designed with Creativity.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Page Switching, Mobile Menu, Slideshow, Scroll Animations, and Current Year -->
+    <script>
+         // --- Page Switching Logic ---
+         function showPage(pageIdToShow) {
+             // Hide all page content divs
+             const pages = document.querySelectorAll('.page-content');
+             pages.forEach(page => {
+                 page.classList.remove('active');
+             });
+
+             // Show the selected page content div
+             const pageToShow = document.getElementById(pageIdToShow);
+             if (pageToShow) {
+                 pageToShow.classList.add('active');
+                 window.scrollTo(0, 0); // Scroll to top when changing page
+             }
+
+            // Update active state in navigation
+            updateNavActiveState(pageIdToShow);
+
+            // Close mobile menu if open
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (!mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.add('-translate-x-full');
+                mobileMenu.classList.remove('translate-x-0');
+                 mobileMenu.addEventListener('transitionend', () => {
+                     mobileMenu.classList.add('hidden');
+                 }, { once: true });
+            }
+         }
+
+         function updateNavActiveState(activePageId) {
+             const navLinks = document.querySelectorAll('.nav-link');
+             navLinks.forEach(link => {
+                 if (link.dataset.page === activePageId) {
+                     link.classList.add('active');
+                 } else {
+                     link.classList.remove('active');
+                 }
+             });
+         }
+
+
+         document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Mobile Menu ---
+            const menuButton = document.getElementById('menu-button');
+            const closeButton = document.getElementById('close-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            // Select links within mobile nav specifically for closing behavior
+            const mobileNavLinks = document.querySelectorAll('#mobile-nav .mobile-link');
+
+            if (menuButton) {
+                menuButton.addEventListener('click', () => {
+                    mobileMenu.classList.remove('hidden');
+                    if (!mobileMenu.classList.contains('transition-transform')) {
+                        mobileMenu.classList.add('transition-transform', 'duration-300', 'ease-in-out');
+                    }
+                    mobileMenu.offsetHeight;
+                    mobileMenu.classList.add('translate-x-0');
+                    mobileMenu.classList.remove('-translate-x-full');
+                });
+            }
+            if (closeButton) {
+                 closeButton.addEventListener('click', () => {
+                     mobileMenu.classList.add('-translate-x-full');
+                     mobileMenu.classList.remove('translate-x-0');
+                     mobileMenu.addEventListener('transitionend', () => {
+                         mobileMenu.classList.add('hidden');
+                     }, { once: true });
+                });
+            }
+             // Close menu when a mobile nav link is clicked (showPage handles the rest)
+             mobileNavLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    // The showPage function already handles closing the menu
+                });
+            });
+
+             if (mobileMenu && !mobileMenu.classList.contains('translate-x-0')) {
+                 mobileMenu.classList.add('-translate-x-full');
+             }
+
+            // --- Hero Slideshow ---
+            const slides = document.querySelectorAll('.hero-slide');
+            const heroContent = document.querySelector('.hero-content');
+            let currentSlide = 0;
+
+            function showSlide(index) {
+                slides.forEach((slide, i) => {
+                    slide.classList.remove('active');
+                    if (i === index) {
+                        slide.classList.add('active');
+                    }
+                });
+                 if(heroContent) {
+                     heroContent.style.animation = 'none';
+                     heroContent.offsetHeight;
+                     heroContent.style.animation = null;
+                 }
+            }
+
+            if (slides.length > 0) {
+                setInterval(() => {
+                    currentSlide = (currentSlide + 1) % slides.length;
+                    showSlide(currentSlide);
+                }, 5000);
+            }
+
+            // --- Scroll Reveal Animations ---
+            const revealElements = document.querySelectorAll('.reveal');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('reveal-visible');
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+
+            revealElements.forEach(el => {
+                observer.observe(el);
+            });
+
+            // --- Current Year ---
+             const yearSpan = document.getElementById('current-year');
+             if(yearSpan) {
+                yearSpan.textContent = new Date().getFullYear();
+             }
+
+             // --- Initialize Page View ---
+             // Show the home page by default
+             showPage('home-page');
+        });
+    </script>
+
+</body>
+</html>
+
